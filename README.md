@@ -1,8 +1,8 @@
 A raspberry pi based touchscreen home display device I've made using claude.  It gets calendar events from Google Calendar, weather data from Open-Meteo, and it can stream music from local files, Spotify, and Soundcloud.
 
-<img width="788" height="465" alt="raspidisplay1" src="https://github.com/user-attachments/assets/49e623ab-8493-4677-b19b-8c21f6620355" />
-<img width="736" height="434" alt="raspidisplay2" src="https://github.com/user-attachments/assets/04967cd7-2736-46cb-8be2-8435d83db72f" />
-<img width="757" height="462" alt="raspidisplay3" src="https://github.com/user-attachments/assets/7dd42970-c057-45f4-b901-f22a2d4a00cd" />
+<img width="394" height="232" alt="raspidisplay1" src="https://github.com/user-attachments/assets/49e623ab-8493-4677-b19b-8c21f6620355" />
+<img width="368" height="217" alt="raspidisplay2" src="https://github.com/user-attachments/assets/04967cd7-2736-46cb-8be2-8435d83db72f" />
+<img width="378" height="231" alt="raspidisplay3" src="https://github.com/user-attachments/assets/7dd42970-c057-45f4-b901-f22a2d4a00cd" />
 
 
 
