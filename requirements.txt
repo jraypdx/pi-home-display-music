@@ -1,0 +1,10 @@
+flask>=3.0
+waitress>=3.0
+requests>=2.31
+icalendar>=6.0
+recurring-ical-events>=3.3
+tzlocal>=5.2
+tzdata>=2024.1
+mutagen>=1.47
+pillow>=10.0
+websocket-client>=1.6
