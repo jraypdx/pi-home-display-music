@@ -1,0 +1,52 @@
+{
+  "location": {
+    "name": "Seattle, WA",
+    "latitude": null,
+    "longitude": null
+  },
+  "units": "imperial",
+  "clock_24h": false,
+  "timezone": null,
+
+  "weather_refresh_minutes": 10,
+  "calendar_refresh_minutes": 5,
+  "idle_return_seconds": 120,
+  "music_folder": null,
+
+  "spotify": {
+    "client_id": "",
+    "client_secret": ""
+  },
+  "soundcloud": {
+    "client_id": "",
+    "profile": "",
+    "oauth_token": ""
+  },
+  "chromium_path": null,
+
+  "display_schedule": {
+    "enabled": true,
+    "off": "00:00",
+    "on": "06:00",
+    "wake_minutes": 5
+  },
+
+  "event_colors": {
+    "appointment": "#0894D4",
+    "all_day": "#F5A524"
+  },
+
+  "calendars": [
+    {
+      "name": "Personal",
+      "ics_url": "PASTE-YOUR-GOOGLE-CALENDAR-SECRET-ICAL-ADDRESS-HERE",
+      "color": null
+    }
+  ],
+
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8080,
+    "setup_port": 8081
+  }
+}
