@@ -760,9 +760,12 @@ function renderSignIn(src, st) {
       <ol>
         <li>Create an app at <b>developer.spotify.com/dashboard</b> (tick Web API and Web Playback SDK).</li>
         <li>Add this Redirect URI to the app: <code>${esc(st.redirect_uri || "")}</code></li>
-        <li>Put the app's Client ID and Client Secret in <code>config.json</code> under <code>"spotify"</code>, then restart the display.</li>
+        <li>On a computer on the same network, enter the app's Client ID and Client Secret on the settings page:
+          ${(st.setup_urls || []).map((u) => `<code>${esc(u)}</code>`).join(" or ") || "(server.setup_port in config.json is off)"}</li>
       </ol>
       <p class="note">Playing music needs Spotify Premium.</p>`;
+    // Check back regularly, so Sign in appears once the settings page has saved the app's details.
+    music.signinTimer = setTimeout(() => { if (music.src === src && state.view === "music") showSource(src); }, 4000);
   } else {
     const what = src === "spotify" ? "your playlists and liked songs" : "your likes and playlists";
     body = `<h3>Connect ${name}</h3>
@@ -1329,8 +1332,10 @@ function tick() {
   }
   if (music.pausedAt) checkPauseExpiry();
   const idle = (Date.now() - state.lastTouch) / 1000;
-  if (idle > state.settings.idle_return_seconds && !music.signingIn && (state.view !== "home" || !$("#overlay").hidden)) {
+  const popupOpen = !$("#overlay").hidden || !$("#settings-overlay").hidden;
+  if (idle > state.settings.idle_return_seconds && !music.signingIn && (state.view !== "home" || popupOpen)) {
     closeOverlay();
+    if (typeof closeSettings === "function") closeSettings(); // unsaved changes are dropped
     setView("home");
   }
 }

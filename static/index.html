@@ -186,6 +186,11 @@
       <div class="sheet" id="sheet"></div>
     </div>
 
+    <!-- Settings popup: the gear button (static/settings-popup.js) -->
+    <div class="overlay settings-overlay" id="settings-overlay" hidden>
+      <div class="sheet settings-sheet" id="settings-sheet"></div>
+    </div>
+
     <!-- Timer popup: set a timer, manage running timers, or "Time's up" (static/timer.js) -->
     <div class="overlay timer-overlay" id="timer-overlay" hidden>
       <div class="sheet timer-sheet" id="timer-sheet"></div>
@@ -195,5 +200,9 @@
   <script src="/static/icons.js"></script>
   <script src="/static/app.js"></script>
   <script src="/static/timer.js"></script>
+  <!-- On-screen keyboard for the settings popup's text fields; the popup opens and closes it -->
+  <script>window.__hdKeyboardEmbedded = true;</script>
+  <script src="/static/vkeyboard.js"></script>
+  <script src="/static/settings-popup.js"></script>
 </body>
 </html>

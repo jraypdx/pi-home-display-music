@@ -117,9 +117,15 @@
 
   function send(msg) {
     if (typeof window.__hdKey === "function") { window.__hdKey(JSON.stringify(msg)); return; }
-    // Not under the display's control (shouldn't happen): best effort in this page only.
+    // In the dashboard itself (embedded mode, e.g. the Settings popup): type into this page directly.
+    const a = document.activeElement;
     if (msg.text) document.execCommand("insertText", false, msg.text);
     else if (msg.key === "Backspace") document.execCommand("delete");
+    else if (msg.key === "Enter") { if (a && a.blur) a.blur(); api.hide(); }
+    else if ((msg.key === "ArrowLeft" || msg.key === "ArrowRight") && a && typeof a.selectionStart === "number") {
+      const p = Math.max(0, Math.min(a.value.length, a.selectionStart + (msg.key === "ArrowLeft" ? -1 : 1)));
+      a.setSelectionRange(p, p);
+    }
   }
 
   function render() {

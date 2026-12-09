@@ -118,18 +118,10 @@ class DisplaySchedule:
     e.g. a timer going off) turns it back on for `wake_minutes` after the last touch."""
 
     def __init__(self, cfg: dict):
-        sched = cfg.get("display_schedule") or {}
-        self.enabled = bool(sched.get("enabled", True)) and bool(sched.get("off")) and bool(sched.get("on"))
-        self.wake_seconds = max(30, float(sched.get("wake_minutes", 5)) * 60)
         tz_name = cfg.get("timezone")
         self.tz = ZoneInfo(tz_name) if tz_name else get_localzone()
-        if self.enabled:
-            try:
-                self.off = parse_hhmm(sched["off"])
-                self.on = parse_hhmm(sched["on"])
-            except (ValueError, KeyError):
-                log.warning("display_schedule: times must look like \"00:00\" and \"06:00\"; schedule disabled")
-                self.enabled = False
+        self._read(cfg)
+        self._started = False
         self._state = None
         self._failed_logged = False
         self._awake_until = 0.0     # monotonic time; > now while woken early by a touch
@@ -137,12 +129,42 @@ class DisplaySchedule:
         self._stop = threading.Event()
         self._changed = threading.Event()  # wakes the loop at once after a touch
 
-    def start(self):
+    def _read(self, cfg: dict):
+        sched = cfg.get("display_schedule") or {}
+        enabled = bool(sched.get("enabled", True)) and bool(sched.get("off")) and bool(sched.get("on"))
+        self.wake_seconds = max(30, float(sched.get("wake_minutes", 5)) * 60)
+        if enabled:
+            try:
+                self.off = parse_hhmm(sched["off"])
+                self.on = parse_hhmm(sched["on"])
+            except (ValueError, KeyError):
+                log.warning("display_schedule: times must look like \"00:00\" and \"06:00\"; schedule disabled")
+                enabled = False
+        self.enabled = enabled
+
+    def _describe(self):
         if not self.enabled:
             log.info("Display schedule: disabled")
+        else:
+            log.info("Display schedule: screen off at %s, on at %s (a touch wakes it for %d min)",
+                     self.off.strftime("%H:%M"), self.on.strftime("%H:%M"), self.wake_seconds // 60)
+
+    def reconfigure(self, cfg: dict):
+        """New display_schedule settings (from the settings pages): takes effect at once."""
+        with self._lock:
+            self._read(cfg)
+            self._awake_until = 0.0
+        if self._started:
+            self._describe()
+            self._changed.set()  # turns the screen back on now if it's off and no longer should be
+        else:
+            self.start()
+
+    def start(self):
+        self._describe()
+        if not self.enabled or self._started:
             return
-        log.info("Display schedule: screen off at %s, on at %s (a touch wakes it for %d min)",
-                 self.off.strftime("%H:%M"), self.on.strftime("%H:%M"), self.wake_seconds // 60)
+        self._started = True
         threading.Thread(target=self._loop, name="display-schedule", daemon=True).start()
         if sys.platform.startswith("linux"):
             threading.Thread(target=self._watch_touch, name="display-touch", daemon=True).start()
