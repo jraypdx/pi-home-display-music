@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home Display settings</title>
+  <!-- Served on server.setup_port (app/setup_page.py). The settings come from app/settings.py (FIELDS). -->
+  <style>
+    :root { color-scheme: light dark; --bg: #f4f6fa; --panel: #fff; --text: #172033; --muted: #5b6577; --line: #dde2ea;
+      --accent: #0894d4; --ok: #1f8f4e; --bad: #c62828; --code: #eef1f6; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #0f141d; --panel: #171e2b; --text: #e9edf4; --muted: #9aa6b8;
+      --line: #2a3446; --code: #222b3b; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, "Segoe UI", sans-serif; }
+    main { max-width: 760px; margin: 0 auto; padding: 28px 16px 110px; }
+    h1 { font-size: 26px; margin: 0 0 4px; } h2 { font-size: 19px; margin: 0 0 4px; } h3 { font-size: 17px; margin: 26px 0 6px; }
+    a { color: var(--accent); }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-top: 16px; }
+    .note, .muted { color: var(--muted); font-size: 14px; margin: 0 0 6px; }
+    .field { display: grid; grid-template-columns: 220px 1fr; gap: 6px 16px; align-items: center; padding: 10px 0;
+      border-top: 1px solid var(--line); }
+    .field:first-of-type, .row-head + .field { border-top: 0; }
+    .field > label { font-weight: 600; }
+    .field small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
+    .field .err { grid-column: 2; }
+    @media (max-width: 600px) { .field { grid-template-columns: 1fr; } .field .err { grid-column: 1; } }
+    input[type=text], input[type=password], input[type=number], input[type=time], select {
+      width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+      background: var(--bg); color: var(--text); }
+    input[type=number] { width: 110px; } input[type=time] { width: 140px; }
+    input[type=color] { width: 56px; height: 36px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+    input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); }
+    .inline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .invalid input, .invalid select { border-color: var(--bad); }
+    .err { color: var(--bad); font-size: 14px; font-weight: 600; }
+    button { font: inherit; font-weight: 600; color: #fff; background: var(--accent); border: 0; border-radius: 8px;
+      padding: 9px 20px; cursor: pointer; }
+    button.ghost { background: none; color: var(--muted); border: 1px solid var(--line); padding: 6px 12px; }
+    button:disabled { opacity: .5; cursor: default; }
+    .list-row { border: 1px solid var(--line); border-radius: 10px; padding: 4px 14px 10px; margin: 10px 0; }
+    .list-row .row-head { display: flex; justify-content: space-between; align-items: center; padding-top: 8px;
+      font-weight: 600; color: var(--muted); font-size: 14px; }
+    .field.list-field { display: block; }
+    .list-row .field { grid-template-columns: 180px 1fr; }
+    .state { font-size: 14px; margin: 0 0 8px; }
+    .state.ok { color: var(--ok); } .state.bad { color: var(--bad); }
+    .bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--panel); border-top: 1px solid var(--line);
+      padding: 12px 16px; }
+    .bar-inner { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
+    #msg { font-weight: 600; } #msg.ok { color: var(--ok); } #msg.bad { color: var(--bad); }
+    code { background: var(--code); padding: 1px 6px; border-radius: 5px; font-size: 14px; word-break: break-all; }
+    ol { padding-left: 22px; } li { margin: 4px 0; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Home Display settings</h1>
+  <p class="muted">Changes are saved on the display and take effect straight away.</p>
+  <div id="form"><p class="muted">Loading…</p></div>
+
+  <div class="panel" id="soundcloud-help">
+    <h3 style="margin-top:0">Finding the SoundCloud client ID</h3>
+    <ol>
+      <li>On this computer, open <a href="https://soundcloud.com" target="_blank" rel="noopener">soundcloud.com</a>
+          (signed in or not).</li>
+      <li>Open the developer tools (<code>F12</code>, or <code>Ctrl+Shift+I</code> / <code>Cmd+Option+I</code>) and pick the <b>Network</b> tab.</li>
+      <li>Reload the page, then type <code>client_id</code> in the Network tab's filter box.</li>
+      <li>Click any request to <code>api-v2.soundcloud.com</code>: its address contains <code>client_id=</code> followed by
+          about 32 letters and numbers. Copy just those letters and numbers.</li>
+    </ol>
+    <h3>Finding the SoundCloud OAuth token (optional)</h3>
+    <p>Only if you want private playlists and likes too. While signed in on soundcloud.com, in the developer tools open
+    <b>Application</b> (Chrome/Edge) or <b>Storage</b> (Firefox) &rarr; <b>Cookies</b> &rarr; <code>https://soundcloud.com</code>,
+    and copy the value of <code>oauth_token</code>. Treat it like a password: it gives access to your account.</p>
+    <p class="muted">When SoundCloud changes its client ID, the display looks up the new one by itself.</p>
+  </div>
+</main>
+<div class="bar"><div class="bar-inner">
+  <button id="save" disabled>Save</button>
+  <button id="revert" class="ghost" disabled>Undo changes</button>
+  <span id="msg"></span>
+</div></div>
+<script src="/settings.js"></script>
+</body>
+</html>

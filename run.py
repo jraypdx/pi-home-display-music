@@ -40,14 +40,14 @@ def main():
         # Let the dashboard's Chromium (started by pi/kiosk.sh once this server answers) find Widevine,
         # which Spotify's player in the dashboard needs.
         add_widevine_hint(KIOSK_PROFILE)
-        # SoundCloud setup page for a computer on your network (only that page is served on this port).
+        # Settings page for a computer on your network (only that page is served on this port).
         setup_port = cfg["server"].get("setup_port")
         if setup_port:
             from waitress import serve
-            setup_app = create_setup_app(app.extensions["home_display_soundcloud"])
+            setup_app = create_setup_app(app.extensions["home_display_settings"])
             threading.Thread(target=serve, args=(setup_app,), daemon=True, name="setup-page",
                              kwargs={"host": "0.0.0.0", "port": int(setup_port), "threads": 2, "_quiet": True}).start()
-            print("SoundCloud setup page: " + "  or  ".join(lan_addresses(int(setup_port))))
+            print("Settings page: " + "  or  ".join(lan_addresses(int(setup_port))))
 
     url = f"http://{'127.0.0.1' if host in ('0.0.0.0', '::') else host}:{port}/"
     print(f"Home Display running at {url}")

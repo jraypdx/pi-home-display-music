@@ -532,3 +532,47 @@ html.framed #app { box-shadow: 0 0 0 1px #333, 0 20px 60px rgba(0,0,0,.6); borde
 /* Location and last-updated time: not shown on the music screen (the Back button fills the panel) */
 .st-loc { display: none; }
 #app[data-view="music"] .status { display: none; }
+
+/* ---------- settings popup (gear button, static/settings-popup.js) ---------- */
+.settings-sheet { width: min(700px, 94%); height: 92%; max-height: none; padding: 12px 16px; }
+.settings-overlay[style*="bottom"] .settings-sheet { height: 96%; } /* keyboard open: use what's left */
+.settings-sheet .sheet-head { margin-bottom: 4px; }
+.st-msg { flex: 1; min-width: 0; color: var(--danger); font-size: 14px; font-weight: 600; text-align: right; }
+.st-save { font: inherit; font-size: 15px; font-weight: 700; color: #fff; background: var(--accent); border: 0; border-radius: 10px; padding: 8px 22px; }
+.st-save:disabled { opacity: .4; }
+.st-body { flex: 1; }
+.st-section { margin-bottom: 10px; }
+.st-title { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 8px 2px 4px; }
+.st-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 52px; padding: 6px 12px;
+  background: var(--panel-2); border-radius: 12px; margin-bottom: 6px; }
+.st-row.invalid { box-shadow: inset 0 0 0 2px var(--danger); }
+.st-label { flex: 1 1 180px; font-size: 16px; font-weight: 600; }
+.st-label small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+.st-ctl { flex: 0 1 auto; display: flex; justify-content: flex-end; margin-left: auto; }
+.st-err { flex-basis: 100%; color: var(--danger); font-size: 14px; font-weight: 600; }
+.st-ctl button { font: inherit; color: var(--text); border: 0; -webkit-tap-highlight-color: transparent; }
+.st-switch { position: relative; width: 60px; height: 34px; border-radius: 17px; background: var(--line); padding: 0; }
+.st-switch i { position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: left .15s; }
+.st-switch.on { background: var(--accent); }
+.st-switch.on i { left: 30px; }
+.st-seg { display: flex; background: var(--bg); border-radius: 10px; padding: 3px; }
+.st-seg button { background: none; height: 38px; padding: 0 16px; border-radius: 8px; font-size: 15px; font-weight: 600; color: var(--muted); }
+.st-seg button.sel { background: var(--accent); color: #fff; }
+.st-step { display: flex; align-items: center; gap: 6px; }
+.st-step button { width: 44px; height: 40px; border-radius: 10px; background: var(--bg); font-size: 22px; font-weight: 600; }
+.st-step button:disabled { opacity: .35; }
+.st-step button:active { background: var(--accent-press); }
+.st-val { min-width: 82px; text-align: center; font-size: 17px; font-weight: 600; }
+.st-time { min-width: 66px; font-size: 20px; }
+.st-time b { font-weight: 600; color: var(--muted); }
+.st-time-sep { font-size: 13px; color: var(--muted); margin-right: 6px; }
+.st-swatches { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.st-swatch { width: 36px; height: 36px; border-radius: 50%; background: var(--c) !important; padding: 0;
+  box-shadow: inset 0 0 0 2px rgba(0,0,0,.2); }
+.st-swatch.sel { box-shadow: 0 0 0 3px var(--panel-2), 0 0 0 5px #fff; }
+.st-text { width: 300px; max-width: 100%; font: inherit; font-size: 17px; color: var(--text); background: var(--bg);
+  border: 2px solid var(--line); border-radius: 10px; padding: 7px 12px; user-select: text; -webkit-user-select: text; }
+.st-text:focus { outline: none; border-color: var(--accent); }
+.st-note { font-size: 14px; color: var(--muted); }
+.st-more { font-size: 14px; color: var(--muted); padding: 6px 2px 4px; line-height: 1.5; }
+.st-more code { font-size: 13px; color: var(--text); background: var(--panel-2); border-radius: 5px; padding: 1px 5px; word-break: break-all; }

@@ -126,7 +126,7 @@ class Spotify:
     def start_sign_in(self):
         """Open Spotify's sign-in page in front of the dashboard (a tab of the dashboard's own Chromium)."""
         if not self.configured:
-            raise SpotifyError("Add your Spotify app's client_id and client_secret to config.json first")
+            raise SpotifyError("Enter your Spotify app's client ID and client secret on the settings page first")
         with self._lock:
             if self.signin["active"]:
                 return

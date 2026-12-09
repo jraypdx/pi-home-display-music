@@ -13,6 +13,7 @@ from . import art_cache, list_cache
 from .music import MusicLibrary, UnsupportedAudio
 from .browser import BrowserError
 from .setup_page import lan_addresses
+from . import settings as settings_mod
 from . import soundcloud as sc_mod
 from . import spotify as sp_mod
 from .weather import WeatherService
@@ -23,13 +24,44 @@ STATIC = ROOT / "static"
 
 def create_app(cfg: dict) -> Flask:
     app = Flask(__name__, static_folder=str(STATIC), static_url_path="/static")
-    weather = WeatherService(cfg)
-    calendar = CalendarService(cfg)
+    # Rebuilt when their settings change (see apply_settings below)
+    svc = {"weather": WeatherService(cfg), "calendar": CalendarService(cfg)}
     music = MusicLibrary(cfg)
     spotify = sp_mod.Spotify(cfg)
     soundcloud = sc_mod.SoundCloud(cfg)
-    app.extensions["home_display_soundcloud"] = soundcloud  # run.py also serves its setup page (app/setup_page.py)
+    app.extensions["home_display_soundcloud"] = soundcloud  # run.py also serves the settings page (app/setup_page.py)
     setup_port = cfg["server"].get("setup_port")
+
+    # ---------- settings (app/settings.py): the Settings popup here, the web page in app/setup_page.py ----------
+    settings_mgr = settings_mod.SettingsManager(cfg, soundcloud=soundcloud, spotify=spotify)
+    app.extensions["home_display_settings"] = settings_mgr
+    if setup_port:
+        settings_mgr.web_urls = lambda: lan_addresses(setup_port)
+
+    def apply_settings(changed: set):
+        tops = {k.split(".")[0] for k in changed}
+        if tops & {"location", "units", "weather_refresh_minutes"}:
+            svc["weather"] = WeatherService(cfg)
+        if tops & {"calendars", "calendar_refresh_minutes", "event_colors"}:
+            svc["calendar"] = CalendarService(cfg)
+        if "spotify" in tops:
+            old_id = spotify.client_id
+            spotify.client_id = (cfg["spotify"].get("client_id") or "").strip()
+            spotify.client_secret = (cfg["spotify"].get("client_secret") or "").strip()
+            if old_id and old_id != spotify.client_id:
+                spotify.sign_out()  # the saved sign-in belongs to the old Spotify app
+        if "display_schedule" in tops:
+            screen = app.extensions.get("home_display_screen")
+            if screen:
+                screen.reconfigure(cfg)
+    settings_mgr.listeners.append(apply_settings)
+
+    def local_only():
+        # Changing settings from this port is for the display itself; other computers use the settings page.
+        if request.remote_addr not in ("127.0.0.1", "::1"):
+            return jsonify(error="Use the settings page"), 403
+        return None
+    settings_mod.register_routes(app, settings_mgr, "display", check=local_only)
 
     @app.after_request
     def no_cache(resp):
@@ -52,12 +84,13 @@ def create_app(cfg: dict) -> Flask:
             clock_24h=bool(cfg.get("clock_24h")),
             idle_return_seconds=int(cfg.get("idle_return_seconds", 120)),
             event_colors=cfg.get("event_colors"),
+            version=settings_mgr.version,  # changes when settings are saved (here or on the settings page)
         )
 
     @app.get("/api/weather")
     def get_weather():
         try:
-            return jsonify(weather.get())
+            return jsonify(svc["weather"].get())
         except Exception as exc:  # noqa: BLE001
             log.warning("Weather unavailable: %s", exc)
             return jsonify(error=str(exc)), 502
@@ -65,7 +98,7 @@ def create_app(cfg: dict) -> Flask:
     @app.get("/api/calendar")
     def get_calendar():
         try:
-            return jsonify(calendar.get())
+            return jsonify(svc["calendar"].get())
         except Exception as exc:  # noqa: BLE001
             log.exception("Calendar unavailable")
             return jsonify(error=str(exc)), 502
@@ -191,7 +224,7 @@ def create_app(cfg: dict) -> Flask:
     @app.get("/api/soundcloud/status")
     def sc_status():
         # setup_urls: where to set SoundCloud up from a computer (shown on the SoundCloud tab)
-        return jsonify({**soundcloud.status(), "setup_urls": lan_addresses(setup_port) if setup_port else []})
+        return jsonify({**soundcloud.status(), "setup_urls": lan_addresses(setup_port, "/#soundcloud") if setup_port else []})
 
     @app.post("/api/soundcloud/signout")
     def sc_signout():
@@ -209,7 +242,7 @@ def create_app(cfg: dict) -> Flask:
     # ---------- Spotify ----------
     @app.get("/api/spotify/status")
     def sp_status():
-        return jsonify(spotify.status())
+        return jsonify({**spotify.status(), "setup_urls": lan_addresses(setup_port, "/#spotify") if setup_port else []})
 
     @app.post("/api/spotify/signin")
     def sp_signin():

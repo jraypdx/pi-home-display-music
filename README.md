@@ -24,7 +24,9 @@ How it works: a small Python server (`run.py`) fetches and caches the weather an
 run.py               start the server
 app/                 weather.py, calendar_feed.py, server.py, config.py, music.py,
                      soundcloud.py, spotify.py, browser.py + signin_tab.py (sign-in pages in the dashboard's Chromium)
-static/              index.html, style.css, app.js, icons.js  (the UI), vkeyboard.js (sign-in keyboard),
+app/settings.py      the settings both settings pages are built from; setup_page.py serves the web one
+static/              index.html, style.css, app.js, icons.js  (the UI), vkeyboard.js (on-screen keyboard),
+                     settings-popup.js (gear popup), settings.html + settings.js (settings page for other computers),
                      vendor/hls.light.min.js (hls.js 1.5.20, Apache-2.0, for SoundCloud streams)
 config.example.json  copied to config.json on first run (your settings; not committed)
 pi/install.sh        one-time Pi setup (service + kiosk autostart)
@@ -43,7 +45,17 @@ Edit the files in `static/` and refresh the browser. Changes to Python files res
 
 Useful URLs: `/?view=week`, `/?view=music`, `/api/weather`, `/api/calendar`.
 
-## 2. Configure (`config.json`)
+## 2. Configure
+
+Most settings can be changed while the display runs, and take effect straight away (no restart):
+
+- **On the touchscreen:** the gear button on the home screen. Location, units, clock, colors, refresh times and the
+  night-time screen schedule (text fields open an on-screen keyboard).
+- **From a computer on your network:** the settings page, e.g. `http://192.168.1.50:8081/` (port `server.setup_port`;
+  the gear popup shows the address). Everything above, plus Google calendars, Spotify and SoundCloud.
+
+Both are built from one list of settings in `app/settings.py` (`FIELDS`): add a setting there and it appears on both
+(give it `"scope": "web"` to keep it off the touchscreen). They save to `config.json`, which you can also edit by hand:
 
 | Setting | Meaning |
 |---|---|
@@ -58,7 +70,7 @@ Useful URLs: `/?view=week`, `/?view=music`, `/api/weather`, `/api/calendar`.
 | `spotify` | `client_id` and `client_secret` of your Spotify app (see below) |
 | `chromium_path` | leave `null` to find Chromium/Chrome automatically |
 
-Restart the server after editing (`Ctrl+C` and run again on Windows; `sudo systemctl restart home-display` on the Pi).
+Restart the server after editing `config.json` by hand (`Ctrl+C` and run again on Windows; `sudo systemctl restart home-display` on the Pi).
 
 ### Connecting Google Calendar
 
@@ -67,7 +79,7 @@ Until a calendar is configured, the display shows **sample data**.
 1. Open [Google Calendar](https://calendar.google.com) on a computer → ⚙ **Settings**.
 2. On the left, under *Settings for my calendars*, click your calendar → **Integrate calendar**.
 3. Copy **Secret address in iCal format** (ends in `basic.ics`).
-4. Paste it as `ics_url` in `config.json`. Add one entry per calendar (family, work, etc.).
+4. Paste it on the settings page under **Google calendars** (or as `ics_url` in `config.json`). Add one entry per calendar (family, work, etc.).
 
 Treat that address like a password: anyone who has it can read the calendar. `config.json` is in `.gitignore` for this reason.
 Google can take a few minutes to update this feed after you change an event.
@@ -75,8 +87,8 @@ Google can take a few minutes to update this feed after you change an event.
 ### Connecting SoundCloud and Spotify
 
 **SoundCloud** - set up from a computer (SoundCloud's own sign-in fails its captcha on the display). The SoundCloud
-tab shows the address of a setup page, e.g. `http://192.168.1.50:8081/soundcloud` (port `server.setup_port` in
-`config.json`; only that page is served there, the rest of the dashboard stays reachable from the Pi only). On it:
+tab shows the address of the settings page, e.g. `http://192.168.1.50:8081/` (port `server.setup_port` in
+`config.json`; only that page is served there, the rest of the dashboard stays reachable from the Pi only). Under **SoundCloud**:
 
 - **Client ID** - SoundCloud's web client ID. On soundcloud.com open the developer tools -> **Network**, filter for
   `client_id`, and copy the value after `client_id=` from any `api-v2.soundcloud.com` request.
@@ -97,11 +109,9 @@ with remote debugging on (127.0.0.1 only), which the server uses to open that ta
 
 1. Go to [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) -> **Create app**. Tick **Web API** and **Web Playback SDK**.
 2. Add the Redirect URI shown on the display's Spotify tab: `http://127.0.0.1:8080/api/spotify/callback` (use your port if you changed it).
-3. Copy the app's **Client ID** and **Client secret** into `config.json`:
-   ```json
-   "spotify": { "client_id": "...", "client_secret": "..." }
-   ```
-4. Restart the server, open the Spotify tab and tap **Sign in to Spotify**.
+3. Enter the app's **Client ID** and **Client secret** on the settings page under **Spotify** (or in `config.json`
+   under `"spotify"` and restart).
+4. Open the Spotify tab and tap **Sign in to Spotify**.
 
 Spotify plays in the dashboard page itself: it runs Spotify's Web Playback SDK, which makes the display a Spotify
 Connect device called **Home Display** (it also shows up in the Spotify app on your phone). It needs Widevine
@@ -138,4 +148,3 @@ kiosk = /home/pi/pi-home-display/pi/kiosk.sh
 ```
 
 **Touch Display 2 (720×1280, portrait):** the layout is built for the original 7" landscape screen. Rotate the display to landscape under *Screen Configuration*.
->>>>>>> master

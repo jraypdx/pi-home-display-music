@@ -54,14 +54,29 @@ def load_config() -> dict:
 
 def save_section(name: str, values: dict):
     """Update one section of config.json (e.g. "soundcloud"), keeping everything else in the file as it is."""
+    save_values({f"{name}.{k}": v for k, v in values.items()})
+
+
+def save_values(values: dict):
+    """Set dotted keys in config.json ({"location.name": "Denver, CO", "units": "metric"}), keeping
+    everything else in the file as it is."""
     path = config_path()
     user = {}
     if path.exists():
         with open(path, encoding="utf-8") as f:
             user = json.load(f)
-    section = user.get(name) if isinstance(user.get(name), dict) else {}
-    section.update(values)
-    user[name] = section
+    for key, value in values.items():
+        *parents, last = key.split(".")
+        node = user
+        for p in parents:
+            if not isinstance(node.get(p), dict):
+                node[p] = {}
+            node = node[p]
+        node[last] = value
+    _write(path, user)
+
+
+def _write(path: Path, user: dict):
     tmp = path.with_suffix(".json.tmp")
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(user, f, indent=2)
